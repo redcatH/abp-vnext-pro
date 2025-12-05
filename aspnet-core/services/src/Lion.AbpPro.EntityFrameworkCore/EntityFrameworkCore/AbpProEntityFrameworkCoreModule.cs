@@ -7,7 +7,7 @@ namespace Lion.AbpPro.EntityFrameworkCore
     [DependsOn(
         typeof(AbpProDomainModule),
         typeof(BasicManagementEntityFrameworkCoreModule),
-        typeof(AbpEntityFrameworkCoreMySQLModule),
+        typeof(AbpEntityFrameworkCorePostgreSqlModule),
         typeof(DataDictionaryManagementEntityFrameworkCoreModule),
         typeof(NotificationManagementEntityFrameworkCoreModule),
         typeof(LanguageManagementEntityFrameworkCoreModule),
@@ -17,6 +17,8 @@ namespace Lion.AbpPro.EntityFrameworkCore
     {
         public override void PreConfigureServices(ServiceConfigurationContext context)
         {
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
             AbpProEfCoreEntityExtensionMappings.Configure();
         }
 
@@ -28,14 +30,15 @@ namespace Lion.AbpPro.EntityFrameworkCore
                  * default repositories only for aggregate roots */
                 options.AddDefaultRepositories(includeAllEntities: true);
             });
-            
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
             Configure<AbpDbContextOptions>(options =>
             {
                 /* The main point to change your DBMS.
                  * See also HayoonKoreaDbContextFactory for EF Core tooling.
                  *  https://github.com/abpframework/abp/issues/21879
                  * */
-                options.UseMySQL(builder =>
+                options.UseNpgsql(builder =>
                 {
                     builder.TranslateParameterizedCollectionsToConstants();
                 });
